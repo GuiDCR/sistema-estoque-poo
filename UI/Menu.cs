@@ -1,5 +1,6 @@
 ﻿using Spectre.Console;
 using StockManager.Services;
+using StockManager.Models;
 
 namespace StockManager.UI
 {
@@ -26,7 +27,7 @@ namespace StockManager.UI
         }
         private static void DisplayOptions()
         {
-            Console.Clear();
+            Console.WriteLine();
             Console.WriteLine("Escolha uma ação:");
             Console.WriteLine("(1) Consultar estoque");
             Console.WriteLine("(2) Cadastrar novo produto");
@@ -64,30 +65,60 @@ namespace StockManager.UI
 
         private void RegisterProduct()
         {
-            Console.WriteLine("======== Cadastro de Produto ========");
+            Console.Clear();
+            AnsiConsole.Write(new Rule("Cadastro de Produtos"));
 
-        }
-        /*
-        private void CheckStock()
-        {
-            const int width = -20;
-
-            string header = $"{"Código", width}{"Nome", width}{"Preço de venda", width}" +
-                $"{"Preço de custo", width}{"Quantidade", width}{"Fornecedor", width}{"Marca", width}";
-
-            Console.WriteLine(header + "\n");
-
-            foreach (var product in Service.AllProducts)
+            try
             {
-                Console.WriteLine($"{product.Code, width}{product.Name,width}{product.SalePrice, width}{product.CostPrice,width}" +
-                    $"{product.Quantity,width}{product.Supplier,width}{product.Brand,width}");
+                Console.WriteLine("Preencha os campos do produto");
+
+                Console.Write("Código -> ");
+                string? code = Console.ReadLine();
+                Product.ValidateText(code, "Código");
+                
+                Console.Write("Nome -> ");
+                string? name = Console.ReadLine();
+                Product.ValidateText(name, "Nome");
+
+                decimal salePrice = ReadDecimal("Preço de venda -> ");
+                Product.ValidateNotNegative(salePrice, "Preço de Venda");
+
+                decimal costPrice = ReadDecimal("Preço de custo -> ");
+                Product.ValidateNotNegative(costPrice, "Preço de Custo");
+
+                int minStock = ReadInt("Estoque mínimo (0 para nenhum) -> ");          
+                Product.ValidateNotNegative(minStock, "Estoque Mínimo");
+
+                var product = new Product(code, name, salePrice, costPrice, minStock);
+
+                Console.Write("(Opcional) Fornecedor -> ");
+                string? supplier = Console.ReadLine();
+                product.Supplier = string.IsNullOrWhiteSpace(supplier) ? null : supplier;
+
+
+                Console.Write("(Opcional) Marca -> ");
+                string? brand = Console.ReadLine();
+                product.Brand = string.IsNullOrWhiteSpace(brand) ? null : brand;
+
+                Service.Register(product);
+
+                AnsiConsole.MarkupLine("[Green1]Produto cadastrado com sucesso![/]");
+
             }
-            Console.ReadLine();
+            catch(ArgumentException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+            catch(InvalidOperationException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+               
         }
-        */
 
         private void DisplayStock()
         {
+            Console.Clear();
             var table = new Table();
             table.AddColumns(
                 "Código",
@@ -99,10 +130,9 @@ namespace StockManager.UI
                 "Fornecedor",
                 "Marca"
                 );
-
+            
             AnsiConsole.Write(new Rule("Consulta de Estoque"));
             AnsiConsole.Write(Align.Center(table));
-            Console.ReadLine();
         }
 
         private void CheckHistory()
@@ -120,17 +150,33 @@ namespace StockManager.UI
 
         }
 
-        private static int ReadInt()
+        private static int ReadInt(string prompt = "")
         {
-            int value;
+            Console.Write(prompt);
             string? input = Console.ReadLine();
-            
-            while(!int.TryParse(input, out value))
+            bool isInt = int.TryParse(input, out int value);
+
+            if (!isInt)
             {
-                Console.WriteLine("Valor inválido. Digite apenas um número inteiro");
+                throw new ArgumentException("Valor inválido. Digite um número inteiro.");
             }
 
             return value;
         }
+
+        private static decimal ReadDecimal(string prompt = "")
+        {
+            Console.Write(prompt);
+            string? input = Console.ReadLine();
+            bool isDecimal = decimal.TryParse(input, out decimal value);
+
+            if(!isDecimal)
+            {   
+                throw new ArgumentException("Valor inválido. Digite um número decimal. Ex: '2,50'");
+            }
+
+            return value;
+        }
+
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace StockManager.Models
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace StockManager.Models
 {
     public class Product
     {
@@ -67,7 +69,7 @@
             }
         }
 
-        public static void ValidateText(string? text, string fieldName)
+        public static void ValidateText([NotNull] string? text, string fieldName)
         {
             if (String.IsNullOrWhiteSpace(text))
             {
