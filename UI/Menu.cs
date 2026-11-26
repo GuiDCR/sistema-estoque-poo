@@ -118,7 +118,10 @@ namespace StockManager.UI
 
         private void DisplayStock()
         {
+            var currency = new string[] {"R$", "$"};
+
             Console.Clear();
+
             var table = new Table();
             table.AddColumns(
                 "Código",
@@ -131,6 +134,20 @@ namespace StockManager.UI
                 "Marca"
                 );
             
+            foreach(var product in Service.AllProducts)
+            {
+                table.AddRow(
+                    Markup.Escape(product.Code),
+                    Markup.Escape(product.Name),
+                    Markup.Escape(currency[0] + product.SalePrice),
+                    Markup.Escape(currency[0] + product.CostPrice),
+                    product.Quantity.ToString(),
+                    product.MinimumStock.ToString(),
+                    Markup.Escape(product.Supplier ?? ""),
+                    Markup.Escape(product.Brand ?? "")
+                    );
+            }
+
             AnsiConsole.Write(new Rule("Consulta de Estoque"));
             AnsiConsole.Write(Align.Center(table));
         }
