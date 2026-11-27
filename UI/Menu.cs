@@ -73,21 +73,16 @@ namespace StockManager.UI
                 Console.WriteLine("Preencha os campos do produto");
 
                 Console.Write("Código -> ");
-                string? code = Console.ReadLine();
-                Product.ValidateText(code, "Código");
+                string? code = Console.ReadLine();    
                 
                 Console.Write("Nome -> ");
                 string? name = Console.ReadLine();
-                Product.ValidateText(name, "Nome");
 
                 decimal salePrice = ReadDecimal("Preço de venda -> ");
-                Product.ValidateNotNegative(salePrice, "Preço de Venda");
 
                 decimal costPrice = ReadDecimal("Preço de custo -> ");
-                Product.ValidateNotNegative(costPrice, "Preço de Custo");
 
                 int minStock = ReadInt("Estoque mínimo (0 para nenhum) -> ");          
-                Product.ValidateNotNegative(minStock, "Estoque Mínimo");
 
                 var product = new Product(code, name, salePrice, costPrice, minStock);
 
