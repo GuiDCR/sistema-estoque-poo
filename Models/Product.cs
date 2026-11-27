@@ -15,12 +15,6 @@ namespace StockManager.Models
 
         public Product(string code, string name, decimal salePrice, decimal costPrice, int minStock = 0)
         { 
-
-            if (String.IsNullOrWhiteSpace(code))
-            {
-                throw new ArgumentException("O código do produto não pode ser vazio");
-            }
-
             ValidateText(code, "Código");
             ValidateText(name, "Nome");
             ValidateNotNegative(salePrice, "Preço de venda");
@@ -54,7 +48,7 @@ namespace StockManager.Models
 
             if(qty > Quantity)
             {
-                throw new ArgumentException("A quantidade a ser removida não pode ser maior que a atual");
+                throw new InvalidOperationException("A quantidade a ser removida não pode ser maior que a atual");
             }
 
             Quantity -= qty;
