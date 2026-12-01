@@ -55,6 +55,7 @@ namespace StockManager.UI
                     RegisterProduct();
                     break;
                 case 3:
+                    StockEntry();
                     break;
                 case 4:
                     break;
@@ -154,7 +155,27 @@ namespace StockManager.UI
 
         private void StockEntry()
         {
+            AnsiConsole.Clear();
 
+            string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
+
+            var product = Service.FindByCode(code);
+            if(product is null)
+            {
+                AnsiConsole.MarkupLine("[red]Produto não encontrado.[/]");
+                return;
+            }
+
+            AnsiConsole.MarkupLine($"Produto: [bold]{Markup.Escape(product.Name)}[/] [grey](cód. {Markup.Escape(product.Code)})[/]");
+
+            var quantityPrompt = new TextPrompt<int>("Digite a quantidade -> ")
+                .ValidationErrorMessage("[red]Digite um número inteiro válido.[/]")
+                .Validate(input => input > 0, "[red]Escolha um valor maior que 0.[/]");
+
+            var quantity = AnsiConsole.Prompt(quantityPrompt);
+            Service.RegisterStockEntry(code, quantity);
+
+            AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} adicionado com successo[/]");           
         }
 
         private void StockExit()
@@ -164,30 +185,33 @@ namespace StockManager.UI
 
         private static int ReadInt(string prompt = "")
         {
-            Console.Write(prompt);
-            string? input = Console.ReadLine();
-            bool isInt = int.TryParse(input, out int value);
-
-            if (!isInt)
+            while (true)
             {
-                throw new ArgumentException("Valor inválido. Digite um número inteiro.");
-            }
+                Console.Write(prompt);
 
-            return value;
+                if (int.TryParse(Console.ReadLine(), out int value))
+                {
+                    return value;
+                }
+
+                Console.WriteLine("Valor Inválido. Digite um número inteiro.");
+            }
         }
 
         private static decimal ReadDecimal(string prompt = "")
         {
-            Console.Write(prompt);
-            string? input = Console.ReadLine();
-            bool isDecimal = decimal.TryParse(input, out decimal value);
+            while (true)
+            {
+                Console.Write(prompt);
 
-            if(!isDecimal)
-            {   
-                throw new ArgumentException("Valor inválido. Digite um número decimal. Ex: '2,50'");
+                if(decimal.TryParse(Console.ReadLine(), out decimal value))
+                {
+                    return value;
+                }
+
+                Console.WriteLine("Valor Inválido. Digite um número decimal");
             }
-
-            return value;
+            
         }
 
     }
