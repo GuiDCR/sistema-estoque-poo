@@ -21,6 +21,7 @@ namespace StockManager.UI
             {
                 DisplayOptions();
                 option = ReadInt();
+                Console.Clear();
                 HandleOption(option);
             }
             while (option != 0);
@@ -58,6 +59,7 @@ namespace StockManager.UI
                     StockEntry();
                     break;
                 case 4:
+                    StockExit();
                     break;
                 default:
                     break;
@@ -66,7 +68,6 @@ namespace StockManager.UI
 
         private void RegisterProduct()
         {
-            Console.Clear();
             AnsiConsole.Write(new Rule("Cadastro de Produtos"));
             AnsiConsole.WriteLine("Preencha os campos do produto");
 
@@ -144,8 +145,6 @@ namespace StockManager.UI
         {
             var currency = new string[] {"R$", "$"};
 
-            Console.Clear();
-
             var table = new Table();
             table.AddColumns(
                 "Código",
@@ -183,7 +182,6 @@ namespace StockManager.UI
 
         private void StockEntry()
         {
-            AnsiConsole.Clear();
 
             string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
 
@@ -208,7 +206,39 @@ namespace StockManager.UI
 
         private void StockExit()
         {
+            string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
 
+            var product = Service.FindByCode(code);
+            if (product is null)
+            {
+                AnsiConsole.MarkupLine("[red]Produto não encontrado.[/]");
+                return;
+            }
+
+            AnsiConsole.MarkupLine($"Produto: [bold]{Markup.Escape(product.Name)}[/] [grey](cód. {Markup.Escape(product.Code)})[/]");
+
+            var quantity = AnsiConsole.Prompt(
+                new TextPrompt<int>("Digite a quantidade -> ")
+                    .ValidationErrorMessage("[red]Digite um número inteiro válido.[/]")
+                    .Validate(qty =>
+                    {
+                        if(qty > product.Quantity)
+                        {
+                            return ValidationResult.Error("[red]Não é possivel remover mais produtos do que existe[/]");
+                        }
+
+                        if(qty <= 0)
+                        {
+                            return ValidationResult.Error("[red]Não é possivel remover uma quantidade menor que 0[/]");
+                        }
+
+                        return ValidationResult.Success();
+                    } 
+                    ));
+
+            Service.RegisterStockExit(code, quantity);
+
+            AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} removido com successo[/]");
         }
 
         private static int ReadInt(string prompt = "")
