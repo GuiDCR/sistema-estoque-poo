@@ -68,50 +68,78 @@ namespace StockManager.UI
         {
             Console.Clear();
             AnsiConsole.Write(new Rule("Cadastro de Produtos"));
+            AnsiConsole.WriteLine("Preencha os campos do produto");
 
-            try
-            {
-                Console.WriteLine("Preencha os campos do produto");
+            string code = AnsiConsole.Prompt(
+                new TextPrompt<string>("Código -> ")
+                    .Validate(c => !string.IsNullOrWhiteSpace(c), "[red]O código não pode ser vazio[/]"));
+            
+            string name = AnsiConsole.Prompt(
+                new TextPrompt<string>("Nome -> ")
+                    .Validate(c => !string.IsNullOrWhiteSpace(c), "[red]O nome não pode ser vazio[/]"));
 
-                Console.Write("Código -> ");
-                string? code = Console.ReadLine();    
-                
-                Console.Write("Nome -> ");
-                string? name = Console.ReadLine();
+            decimal salePrice = AnsiConsole.Prompt(
+                new TextPrompt<decimal>("Preço de venda -> ")
+                    .ValidationErrorMessage("[red]Digite um valor decimal válido[/]")
+                    .Validate(s => s >= 0, "[red]O preço não pode ser negativo[/]"));
 
-                decimal salePrice = ReadDecimal("Preço de venda -> ");
+            decimal costPrice = AnsiConsole.Prompt(
+                new TextPrompt<decimal>("Preço de custo -> ")
+                    .ValidationErrorMessage("[red]Digite um valor decimal válido[/]")
+                    .Validate(s => s >= 0, "[red]O preço não pode ser negativo[/]"));
 
-                decimal costPrice = ReadDecimal("Preço de custo -> ");
+            int minStock = AnsiConsole.Prompt(
+                new TextPrompt<int>("(Opcional) Estoque mínimo -> ")
+                    .ValidationErrorMessage("[red]Digite um valor inteiro válido[/]")
+                    .Validate(s => s >= 0, "[red]O estoque mínimo não pode ser negativo[/]")
+                    .DefaultValue(0));
 
-                int minStock = ReadInt("Estoque mínimo (0 para nenhum) -> ");          
+            var product = new Product(code, name, salePrice, costPrice, minStock);
 
-                var product = new Product(code, name, salePrice, costPrice, minStock);
+            string? supplier = AnsiConsole.Prompt(
+                new TextPrompt<string>("(Opcional) Fornecedor ->")
+                .AllowEmpty());
 
-                Console.Write("(Opcional) Fornecedor -> ");
-                string? supplier = Console.ReadLine();
-                product.Supplier = string.IsNullOrWhiteSpace(supplier) ? null : supplier;
+            string? brand = AnsiConsole.Prompt(
+                new TextPrompt<string>("(Opcional) Marca ->")
+                .AllowEmpty());
 
+            product.Supplier = supplier;
+            product.Brand = brand;
 
-                Console.Write("(Opcional) Marca -> ");
-                string? brand = Console.ReadLine();
-                product.Brand = string.IsNullOrWhiteSpace(brand) ? null : brand;
+            Service.Register(product);
 
-                Service.Register(product);
-
-                AnsiConsole.MarkupLine("[Green1]Produto cadastrado com sucesso![/]");
-
-            }
-            catch(ArgumentException ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-            catch(InvalidOperationException ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-               
+            DisplayProduct(product);
         }
 
+        private void DisplayProduct(Product p)
+        {
+            var grid = new Grid()
+                .AddColumn(new GridColumn().NoWrap().PadRight(3))
+                .AddColumn();
+
+            grid.AddRow("[grey]Código:[/]", $"[bold]{p.Code.EscapeMarkup()}[/]");
+            grid.AddRow("[grey]Nome:[/]", p.Name.EscapeMarkup());
+            grid.AddRow("[grey]Preço de venda:[/]", $"[green]R$ {p.SalePrice:N2}[/]");
+            grid.AddRow("[grey]Preço de custo:[/]", $"R$ {p.CostPrice:N2}");
+            grid.AddRow("[grey]Estoque mínimo:[/]", p.MinimumStock > 0 ? $"{p.MinimumStock} un." : "[dim]Nenhum[/]");
+            grid.AddRow(
+                "[grey]Fornecedor:[/]",
+                string.IsNullOrWhiteSpace(p.Supplier) ? "[dim]Nenhum[/]" : p.Supplier.EscapeMarkup());
+
+            grid.AddRow(
+                "[grey]Marca:[/]",
+                string.IsNullOrWhiteSpace(p.Brand) ? "[dim]Nenhum[/]" : p.Brand.EscapeMarkup());
+
+            var card = new Panel(grid)
+                .Header("[bold green] Produto Cadastrado [/]")
+                .Border(BoxBorder.Rounded)
+                .BorderColor(Color.Green)
+                .Padding(2, 1);
+
+            AnsiConsole.WriteLine();
+            AnsiConsole.Write(card);
+        }
         private void DisplayStock()
         {
             var currency = new string[] {"R$", "$"};
@@ -198,21 +226,7 @@ namespace StockManager.UI
             }
         }
 
-        private static decimal ReadDecimal(string prompt = "")
-        {
-            while (true)
-            {
-                Console.Write(prompt);
-
-                if(decimal.TryParse(Console.ReadLine(), out decimal value))
-                {
-                    return value;
-                }
-
-                Console.WriteLine("Valor Inválido. Digite um número decimal");
-            }
-            
-        }
+       
 
     }
 }
