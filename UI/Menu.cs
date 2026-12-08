@@ -15,16 +15,24 @@ namespace StockManager.UI
 
         public void Run()
         {
-            int option;
+            int option = -1;
 
             do
             {
-                DisplayOptions();
-                option = ReadInt();
-                Console.Clear();
-                HandleOption(option);
+                try
+                {
+                    DisplayOptions();
+                    option = ReadInt();
+                    HandleOption(option);
+                }
+                catch (Exception ex) when (ex is FormatException or InvalidOperationException or KeyNotFoundException)
+                {
+                    AnsiConsole.MarkupLine($"[red]{Markup.Escape(ex.Message)}[/]");
+                }
             }
             while (option != 0);
+
+            Console.ReadKey(true);
         }
         private static void DisplayOptions()
         {
@@ -39,7 +47,7 @@ namespace StockManager.UI
             Console.WriteLine();
             Console.WriteLine("(0) Sair\n");
 
-            Console.Write("Digite o número da opção ->");
+            Console.Write("Digite o número da opção -> ");
         }
 
         private void HandleOption(int option)
