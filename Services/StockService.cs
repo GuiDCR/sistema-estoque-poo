@@ -11,9 +11,10 @@ namespace StockManager.Services
         /// Propriedade apenas para a leitura externa dos produtos em estoque
         /// </summary>
         public IReadOnlyCollection<Product> AllProducts => Products.Values;
+        public IReadOnlyCollection<StockMovement> AllMovements => Movements;
         private Dictionary<string, Product> Products { get; } = new();
         private List<StockMovement> Movements { get; } = new();
-        private int LastId { get; set; } //Guarda o id do ultimo registro de movimentações do estoque
+        private int LastId { get; set; }
 
 
         /// <summary>
@@ -32,6 +33,11 @@ namespace StockManager.Services
             Movements.Add(new StockMovement(GetNewMovementId(), product.Code, MovementType.FirstEntry, product.Quantity, DateTime.Now));
         }
 
+        /// <summary>
+        /// Registers a stock entry for a product and records the resulting movement.
+        /// </summary>
+        /// <param name="code">The unique code of the product.</param>
+        /// <param name="quantity">The quantity to add to the product's stock.</param>
         public void RegisterStockEntry(string code, int quantity)
         {
             var product = GetProductOrThrow(code);
@@ -40,6 +46,11 @@ namespace StockManager.Services
             Movements.Add(new StockMovement(GetNewMovementId(), product.Code, MovementType.Entry, quantity, DateTime.Now));
         }
 
+        /// <summary>
+        /// Registers a stock exit and records a sale movement for the specified product.
+        /// </summary>
+        /// <param name="code">The product code.</param>
+        /// <param name="quantity">The quantity of stock removed.</param>
         public void RegisterStockExit(string code, int quantity)
         {
             var product = GetProductOrThrow(code);
@@ -48,6 +59,11 @@ namespace StockManager.Services
             Movements.Add(new StockMovement(GetNewMovementId(), product.Code, MovementType.Sale, quantity, DateTime.Now));
         }
 
+        /// <summary>
+        /// Finds a product by its code.
+        /// </summary>
+        /// <param name="code">The code of the product to find.</param>
+        /// <returns>The matching product, or null if the code is empty or no product is found.</returns>
         public Product? FindByCode(string code)
         {
             if (string.IsNullOrWhiteSpace(code))
