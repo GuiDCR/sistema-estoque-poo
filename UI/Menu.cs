@@ -23,17 +23,21 @@ namespace StockManager.UI
                 {
                     DisplayOptions();
                     option = ReadInt();
+                    AnsiConsole.Clear();
                     HandleOption(option);
                 }
-                catch (Exception ex) when (ex is FormatException or InvalidOperationException or KeyNotFoundException)
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or KeyNotFoundException)
                 {
                     AnsiConsole.MarkupLine($"[red]{Markup.Escape(ex.Message)}[/]");
                 }
             }
             while (option != 0);
 
+            //Pausa antes de fechar a janela para o usuário ler a mensagem
+            Console.WriteLine("Pressione qualquer tecla para sair...");
             Console.ReadKey(true);
         }
+
         private static void DisplayOptions()
         {
             Console.WriteLine();
