@@ -73,7 +73,11 @@ namespace StockManager.UI
                 case 4:
                     StockExit();
                     break;
+                case 5:
+                    CheckHistory();
+                    break;
                 default:
+                    AnsiConsole.MarkupLine($"[red]Essa opção não existe.[/]");
                     break;
             }
         }
@@ -153,9 +157,16 @@ namespace StockManager.UI
             AnsiConsole.WriteLine();
             AnsiConsole.Write(card);
         }
+
         private void DisplayStock()
         {
             var currency = new string[] {"R$", "$"};
+
+            if (Service.AllProducts.Count == 0)
+            {
+                AnsiConsole.MarkupLine("[red]Nenhum produto registrado no momento.[/]");
+                return;
+            }
 
             var table = new Table();
             table.AddColumns(
@@ -187,11 +198,6 @@ namespace StockManager.UI
             AnsiConsole.Write(Align.Center(table));
         }
 
-        private void CheckHistory()
-        {
-
-        }
-
         private void StockEntry()
         {
 
@@ -213,7 +219,7 @@ namespace StockManager.UI
             var quantity = AnsiConsole.Prompt(quantityPrompt);
             Service.RegisterStockEntry(code, quantity);
 
-            AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} adicionado com successo[/]");           
+            AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} adicionado com sucesso[/]");           
         }
 
         private void StockExit()
@@ -251,6 +257,43 @@ namespace StockManager.UI
             Service.RegisterStockExit(code, quantity);
 
             AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} removido com successo[/]");
+        }
+
+        private void CheckHistory()
+        {
+            if (Service.AllMovements.Count == 0)
+            {
+                AnsiConsole.MarkupLine("[red]Nenhuma movimentação registrada no momento.[/]");
+                return;
+            }
+
+            var table = new Table();
+            table.AddColumns(
+                "ID",
+                "Código do produto",
+                "Nome",
+                "Tipo de movimentação",
+                "Quantidade",
+                "Data de modificação"
+                );
+
+            foreach (var movement in Service.AllMovements.OrderByDescending(m => m.Id))
+            {
+                string productCode = movement.ProductCode;
+                string productName = Service.FindByCode(productCode)?.Name ?? "Desconhecido";
+
+                table.AddRow(
+                    movement.Id.ToString(),
+                    Markup.Escape(productCode),
+                    Markup.Escape(productName),
+                    movement.Type.ToString(),
+                    movement.Quantity.ToString(),
+                    movement.Date.ToString()
+                    );
+            }
+
+            AnsiConsole.Write(new Rule("Histórico de Movimentações"));
+            AnsiConsole.Write(Align.Center(table));
         }
 
         private static int ReadInt(string prompt = "")
