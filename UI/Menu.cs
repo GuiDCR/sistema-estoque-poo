@@ -1,6 +1,7 @@
 ﻿using Spectre.Console;
 using StockManager.Services;
 using StockManager.Models;
+using System.Reflection.Metadata.Ecma335;
 
 namespace StockManager.UI
 {
@@ -224,15 +225,10 @@ namespace StockManager.UI
     
         private void StockExit()
         {
-            string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
+            var product = AskProduct();
 
-            var product = Service.FindByCode(code);
-
-            if (product is null)
-            {
-                AnsiConsole.MarkupLine("[red]Produto não encontrado.[/]");
+            if(product is null)
                 return;
-            }
 
             AnsiConsole.MarkupLine($"Produto: [bold]{Markup.Escape(product.Name)}[/] [grey](cód. {Markup.Escape(product.Code)})[/]");
 
@@ -255,7 +251,7 @@ namespace StockManager.UI
                     } 
                     ));
 
-            Service.RegisterStockExit(code, quantity);
+            Service.RegisterStockExit(product.Code, quantity);
 
             AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} removido com sucesso[/]");
         }
@@ -297,6 +293,18 @@ namespace StockManager.UI
             AnsiConsole.Write(Align.Center(table));
         }
 
+        private Product? AskProduct()
+        {
+            string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
+
+            var product = Service.FindByCode(code);
+
+            if(product is null)
+                AnsiConsole.MarkupLine("[red]Produto não encontrado.[/]");
+            
+            return product;
+        }
+
         private static int ReadInt(string prompt = "")
         {
             while (true)
@@ -311,8 +319,5 @@ namespace StockManager.UI
                 Console.WriteLine("Valor Inválido. Digite um número inteiro.");
             }
         }
-
-       
-
     }
 }
