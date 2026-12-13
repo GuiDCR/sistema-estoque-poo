@@ -127,36 +127,7 @@ namespace StockManager.UI
 
             Service.Register(product);
 
-            DisplayProduct(product);
-        }
-
-        private void DisplayProduct(Product p)
-        {
-            var grid = new Grid()
-                .AddColumn(new GridColumn().NoWrap().PadRight(3))
-                .AddColumn();
-
-            grid.AddRow("[grey]Código:[/]", $"[bold]{p.Code.EscapeMarkup()}[/]");
-            grid.AddRow("[grey]Nome:[/]", p.Name.EscapeMarkup());
-            grid.AddRow("[grey]Preço de venda:[/]", $"[green]R$ {p.SalePrice:N2}[/]");
-            grid.AddRow("[grey]Preço de custo:[/]", $"R$ {p.CostPrice:N2}");
-            grid.AddRow("[grey]Estoque mínimo:[/]", p.MinimumStock > 0 ? $"{p.MinimumStock} un." : "[dim]Nenhum[/]");
-            grid.AddRow(
-                "[grey]Fornecedor:[/]",
-                string.IsNullOrWhiteSpace(p.Supplier) ? "[dim]Nenhum[/]" : p.Supplier.EscapeMarkup());
-
-            grid.AddRow(
-                "[grey]Marca:[/]",
-                string.IsNullOrWhiteSpace(p.Brand) ? "[dim]Nenhum[/]" : p.Brand.EscapeMarkup());
-
-            var card = new Panel(grid)
-                .Header("[bold green] Produto Cadastrado [/]")
-                .Border(BoxBorder.Rounded)
-                .BorderColor(Color.Green)
-                .Padding(2, 1);
-
-            AnsiConsole.WriteLine();
-            AnsiConsole.Write(card);
+            DisplayProducts(product);
         }
 
         private void DisplayStock()
@@ -293,6 +264,43 @@ namespace StockManager.UI
             AnsiConsole.Write(Align.Center(table));
         }
 
+        private static void DisplayProducts(IEnumerable<Product> products)
+        {
+            var items = products.ToList();
+
+            if (items.Count == 0)
+            {
+                AnsiConsole.MarkupLine("[yellow]Nenhum produto para exibir.[/]");
+                return;
+            }
+
+            var table = new Table().Border(TableBorder.Rounded);
+
+            table.AddColumn("Código");
+            table.AddColumn("Nome");
+            table.AddColumn(new TableColumn("Preço de venda").RightAligned());
+            table.AddColumn(new TableColumn("Preço de custo").RightAligned());
+            table.AddColumn(new TableColumn("Quantidade").RightAligned());
+            table.AddColumn(new TableColumn("Estoque mínimo").RightAligned());
+            table.AddColumn("Fornecedor");
+            table.AddColumn("Marca");
+
+            foreach (var product in items)
+            {
+                table.AddRow(
+                    Markup.Escape(product.Code),
+                    Markup.Escape(product.Name),
+                    $"R$ {product.SalePrice:N2}",
+                    $"R$ {product.CostPrice:N2}",
+                    product.Quantity.ToString(),
+                    product.MinimumStock.ToString(),
+                    Markup.Escape(product.Supplier ?? "-"),
+                    Markup.Escape(product.Brand ?? "-"));
+            }
+
+            AnsiConsole.Write(Align.Left(table));
+        }
+        
         private Product? AskProduct()
         {
             string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
