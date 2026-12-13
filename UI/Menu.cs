@@ -301,6 +301,10 @@ namespace StockManager.UI
             AnsiConsole.Write(Align.Left(table));
         }
         
+        private static void DisplayProducts(Product product)
+        {
+            DisplayProducts(new[] {product});
+        }
         private Product? AskProduct()
         {
             string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
