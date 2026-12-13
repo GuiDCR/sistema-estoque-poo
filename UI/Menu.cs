@@ -127,47 +127,21 @@ namespace StockManager.UI
 
             Service.Register(product);
 
+            AnsiConsole.Clear();
+            AnsiConsole.MarkupLine("[green]Produto cadastrado com sucesso[/]");
             DisplayProducts(product);
         }
 
         private void DisplayStock()
         {
-            var currency = new string[] {"R$", "$"};
-
             if (Service.AllProducts.Count == 0)
             {
                 AnsiConsole.MarkupLine("[red]Nenhum produto registrado no momento.[/]");
                 return;
             }
 
-            var table = new Table();
-            table.AddColumns(
-                "Código",
-                "Nome",
-                "Preço de venda",
-                "Preço de custo",
-                "Quantidade",
-                "Estoque mínimo",
-                "Fornecedor",
-                "Marca"
-                );
-            
-            foreach(var product in Service.AllProducts)
-            {
-                table.AddRow(
-                    Markup.Escape(product.Code),
-                    Markup.Escape(product.Name),
-                    Markup.Escape(currency[0] + product.SalePrice),
-                    Markup.Escape(currency[0] + product.CostPrice),
-                    product.Quantity.ToString(),
-                    product.MinimumStock.ToString(),
-                    Markup.Escape(product.Supplier ?? ""),
-                    Markup.Escape(product.Brand ?? "")
-                    );
-            }
-
             AnsiConsole.Write(new Rule("Consulta de Estoque"));
-            AnsiConsole.Write(Align.Center(table));
+            DisplayProducts(Service.AllProducts);
         }
 
         private void StockEntry()
@@ -182,7 +156,7 @@ namespace StockManager.UI
                 return;
             }
 
-            AnsiConsole.MarkupLine($"Produto: [bold]{Markup.Escape(product.Name)}[/] [grey](cód. {Markup.Escape(product.Code)})[/]");
+            DisplayProducts(product);
 
             var quantityPrompt = new TextPrompt<int>("Digite a quantidade -> ")
                 .ValidationErrorMessage("[red]Digite um número inteiro válido.[/]")
@@ -267,12 +241,6 @@ namespace StockManager.UI
         private static void DisplayProducts(IEnumerable<Product> products)
         {
             var items = products.ToList();
-
-            if (items.Count == 0)
-            {
-                AnsiConsole.MarkupLine("[yellow]Nenhum produto para exibir.[/]");
-                return;
-            }
 
             var table = new Table().Border(TableBorder.Rounded);
 
