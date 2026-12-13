@@ -221,12 +221,13 @@ namespace StockManager.UI
 
             AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} adicionado com sucesso[/]");           
         }
-
+    
         private void StockExit()
         {
             string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
 
             var product = Service.FindByCode(code);
+
             if (product is null)
             {
                 AnsiConsole.MarkupLine("[red]Produto não encontrado.[/]");
@@ -242,12 +243,12 @@ namespace StockManager.UI
                     {
                         if(qty > product.Quantity)
                         {
-                            return ValidationResult.Error("[red]Não é possivel remover mais produtos do que existe[/]");
+                            return ValidationResult.Error("[red]Não é possível remover mais produtos do que existe.[/]");
                         }
 
                         if(qty <= 0)
                         {
-                            return ValidationResult.Error("[red]Não é possivel remover uma quantidade menor que 0[/]");
+                            return ValidationResult.Error("[red]Não é possível remover uma quantidade menor ou igual a 0.[/]");
                         }
 
                         return ValidationResult.Success();
@@ -256,7 +257,7 @@ namespace StockManager.UI
 
             Service.RegisterStockExit(code, quantity);
 
-            AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} removido com successo[/]");
+            AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} removido com sucesso[/]");
         }
 
         private void CheckHistory()
