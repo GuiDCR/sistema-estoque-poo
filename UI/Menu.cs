@@ -1,7 +1,6 @@
 ﻿using Spectre.Console;
 using StockManager.Services;
 using StockManager.Models;
-using System.Reflection.Metadata.Ecma335;
 
 namespace StockManager.UI
 {
@@ -82,7 +81,17 @@ namespace StockManager.UI
                     break;
             }
         }
+        private void DisplayStock()
+        {
+            if (Service.AllProducts.Count == 0)
+            {
+                AnsiConsole.MarkupLine("[red]Nenhum produto registrado no momento.[/]");
+                return;
+            }
 
+            AnsiConsole.Write(new Rule("Consulta de Estoque"));
+            DisplayProducts(Service.AllProducts);
+        }
         private void RegisterProduct()
         {
             AnsiConsole.Write(new Rule("Cadastro de Produtos"));
@@ -130,18 +139,6 @@ namespace StockManager.UI
             AnsiConsole.Clear();
             AnsiConsole.MarkupLine("[green]Produto cadastrado com sucesso[/]");
             DisplayProducts(product);
-        }
-
-        private void DisplayStock()
-        {
-            if (Service.AllProducts.Count == 0)
-            {
-                AnsiConsole.MarkupLine("[red]Nenhum produto registrado no momento.[/]");
-                return;
-            }
-
-            AnsiConsole.Write(new Rule("Consulta de Estoque"));
-            DisplayProducts(Service.AllProducts);
         }
 
         private void StockEntry()
