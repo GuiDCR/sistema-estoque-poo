@@ -150,12 +150,12 @@ namespace StockManager.UI
 
             DisplayProducts(product);
 
-            var quantityPrompt = new TextPrompt<int>("Digite a quantidade -> ")
+            var quantity = AnsiConsole.Prompt(
+                new TextPrompt<int>("Digite a quantidade -> ")
                 .ValidationErrorMessage("[red]Digite um número inteiro válido.[/]")
-                .Validate(input => input > 0, "[red]Escolha um valor maior que 0.[/]");
+                .Validate(input => input > 0, "[red]Escolha um valor maior que 0.[/]"));
 
-            var quantity = AnsiConsole.Prompt(quantityPrompt);
-            Service.RegisterStockEntry(code, quantity);
+            Service.RegisterStockEntry(product.Code, quantity);
 
             AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} adicionado com sucesso[/]");           
         }
