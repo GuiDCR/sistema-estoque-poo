@@ -143,15 +143,10 @@ namespace StockManager.UI
 
         private void StockEntry()
         {
+            var product = AskProduct();
 
-            string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
-
-            var product = Service.FindByCode(code);
             if(product is null)
-            {
-                AnsiConsole.MarkupLine("[red]Produto não encontrado.[/]");
                 return;
-            }
 
             DisplayProducts(product);
 
