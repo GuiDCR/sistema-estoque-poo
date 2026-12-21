@@ -6,13 +6,15 @@ using System.Threading.Tasks;
 
 namespace StockManager.Models
 {
+    //Guarda o que o usuário alterar fica null caso não mude
     public record ProductUpdateData
     (
         string? Name = null,
         decimal? SalePrice = null,
         decimal? CostPrice = null,
-        int? MinimumStock = null,
-        string? Supplier = null,
-        string? Brand = null
-    );
+        int? MinimumStock = null
+    )
+    {
+        public bool IsEmpty => this == new ProductUpdateData();
+    }
 }
