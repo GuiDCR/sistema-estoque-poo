@@ -28,6 +28,23 @@ namespace StockManager.Models
             MinimumStock = minStock;
         }
 
+        public void Update(ProductUpdateData data)
+        {
+            string name = data.Name ?? Name;
+            decimal salePrice = data.SalePrice ?? SalePrice;
+            decimal costPrice = data.CostPrice ?? CostPrice;
+            int minStock = data.MinimumStock ?? MinimumStock;
+
+            ValidateText(name, "Nome");
+            ValidateNotNegative(salePrice, "Preço de venda");
+            ValidateNotNegative(costPrice, "Preço de custo");
+            ValidateNotNegative(minStock, "Estoque Mínimo");
+
+            Name = name;
+            SalePrice = salePrice;
+            CostPrice = costPrice;
+            MinimumStock = minStock;
+        }
        
         public void AddStock(int qty)
         {
