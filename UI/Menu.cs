@@ -244,7 +244,6 @@ namespace StockManager.UI
             table.AddColumn(new TableColumn("Estoque mínimo").RightAligned());
             table.AddColumn("Fornecedor");
             table.AddColumn("Marca");
-            table.AddColumn("Status");
 
             foreach (var product in items)
             {
@@ -256,8 +255,7 @@ namespace StockManager.UI
                     product.Quantity.ToString(),
                     product.MinimumStock.ToString(),
                     string.IsNullOrWhiteSpace(product.Supplier) ? "-" : Markup.Escape(product.Supplier),
-                    string.IsNullOrWhiteSpace(product.Brand) ? "-" : Markup.Escape(product.Brand),
-                    product.IsActive ? "[green]Ativo[/]" : "[red]Inativo[/]"
+                    string.IsNullOrWhiteSpace(product.Brand) ? "-" : Markup.Escape(product.Brand)
                 );
             }
 
