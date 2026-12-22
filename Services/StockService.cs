@@ -60,6 +60,25 @@ namespace StockManager.Services
         }
 
         /// <summary>
+        /// Updates the product identified by the specified code.
+        /// </summary>
+        /// <param name="code">The code that identifies the product.</param>
+        /// <param name="changes">The values to apply to the product.</param>
+        /// <exception cref="ArgumentException">No fields were provided for the update.</exception>
+        /// /// <exception cref="KeyNotFoundException"></exception>
+        public void UpdateProduct(string code, ProductUpdateData changes)
+        {
+            var product = GetProductOrThrow(code);
+
+            if (changes.IsEmpty)
+            {
+                throw new ArgumentException("Nenhum campo foi informado para alteração.");
+            }
+
+            product.Update(changes);
+        }
+
+        /// <summary>
         /// Finds a product by its code.
         /// </summary>
         /// <param name="code">The code of the product to find.</param>
