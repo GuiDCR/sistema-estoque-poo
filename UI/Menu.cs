@@ -284,20 +284,5 @@ namespace StockManager.UI
             
             return product;
         }
-
-        private static int ReadInt(string prompt = "")
-        {
-            while (true)
-            {
-                Console.Write(prompt);
-
-                if (int.TryParse(Console.ReadLine(), out int value))
-                {
-                    return value;
-                }
-
-                Console.WriteLine("Valor Inválido. Digite um número inteiro.");
-            }
-        }
     }
 }
