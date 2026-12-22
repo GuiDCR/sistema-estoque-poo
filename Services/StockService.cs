@@ -65,7 +65,7 @@ namespace StockManager.Services
         /// <param name="code">The code that identifies the product.</param>
         /// <param name="changes">The values to apply to the product.</param>
         /// <exception cref="ArgumentException">No fields were provided for the update.</exception>
-        /// /// <exception cref="KeyNotFoundException"></exception>
+        /// <exception cref="KeyNotFoundException"></exception>
         public void UpdateProduct(string code, ProductUpdateData changes)
         {
             var product = GetProductOrThrow(code);
@@ -76,6 +76,24 @@ namespace StockManager.Services
             }
 
             product.Update(changes);
+        }
+
+        /// <summary>
+        /// Remove o produto da memória 
+        /// </summary>
+        /// <param name="code"></param>
+        /// <exception cref="KeyNotFoundException"></exception>
+        /// <exception cref="InvalidOperationException"></exception>
+        public void DeleteProduct(string code)
+        {
+            var product = GetProductOrThrow(code);
+
+            if(product.Quantity > 0)
+            {
+                throw new InvalidOperationException("O produto só pode ser removido com o estoque vazio");
+            }
+
+            Products.Remove(code);
         }
 
         /// <summary>
