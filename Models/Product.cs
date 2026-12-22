@@ -10,6 +10,7 @@ namespace StockManager.Models
         public decimal CostPrice { get; private set; }
         public int Quantity { get; private set; } = 0;
         public int MinimumStock { get; private set; }
+        public bool IsActive { get; private set; } = true;
         public string? Supplier { get; set; }
         public string? Brand { get; set; }
 
@@ -69,6 +70,20 @@ namespace StockManager.Models
             }
 
             Quantity -= qty;
+        }
+
+        public void Enable()
+        {
+            IsActive = true;
+        }
+
+        public void Disable()
+        {
+            if (!IsActive)
+                return;
+
+            IsActive = false;
+
         }
 
         public static void ValidateNotNegative(decimal value, string fieldName)
