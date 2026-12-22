@@ -21,8 +21,7 @@ namespace StockManager.UI
             {
                 try
                 {
-                    DisplayOptions();
-                    option = ReadInt();
+                    option = DisplayOptions();
                     AnsiConsole.Clear();
                     HandleOption(option);
                 }
@@ -38,20 +37,29 @@ namespace StockManager.UI
             Console.ReadKey(true);
         }
 
-        private static void DisplayOptions()
-        {
-            Console.WriteLine();
-            Console.WriteLine("Escolha uma ação:");
-            Console.WriteLine("(1) Consultar estoque");
-            Console.WriteLine("(2) Cadastrar novo produto");
-            Console.WriteLine("Movimentações de Estoque");
-            Console.WriteLine("├──(3) Entrada");
-            Console.WriteLine("├──(4) Saída");
-            Console.WriteLine("└──(5) Ver histórico");
-            Console.WriteLine();
-            Console.WriteLine("(0) Sair\n");
+        private static int DisplayOptions()
+        { 
+            AnsiConsole.WriteLine("""
+                Escolha uma opção:
+                (1) Consultar estoque
 
-            Console.Write("Digite o número da opção -> ");
+                Gerenciar produtos
+                ├──(2) Cadastrar novo produto
+                ├──(3) Alterar dados
+                └──(4) Apagar produto
+
+                Movimentações de Estoque
+                ├──(5) Entrada
+                ├──(6) Saída
+                └──(7) Ver histórico
+
+                (0) Sair
+                """);
+
+            return AnsiConsole.Prompt(
+                new TextPrompt<int>("Digite o número da opção ->")
+                    .ValidationErrorMessage("[red]Digite um número válido.[/]")
+                    );
         }
 
         private void HandleOption(int option)
@@ -59,27 +67,26 @@ namespace StockManager.UI
 
             switch (option)
             {
-                case 0:
-                    break;
-                case 1:
-                    DisplayStock();
-                    break;
-                case 2:
-                    RegisterProduct();
-                    break;
-                case 3:
-                    StockEntry();
-                    break;
-                case 4:
-                    StockExit();
-                    break;
-                case 5:
-                    CheckHistory();
-                    break;
-                default:
-                    AnsiConsole.MarkupLine($"[red]Essa opção não existe.[/]");
-                    break;
+                case 0: break;
+                case 1: DisplayStock(); break;
+                case 2: RegisterProduct(); break;
+                case 3: EditProduct(); break;
+                case 4: DeleteProduct(); break;
+                case 5: StockEntry(); break;
+                case 6: StockExit(); break;
+                case 7: CheckHistory(); break;
+                default: AnsiConsole.MarkupLine("[red]Opção inexistente.[/]"); break;
             }
+        }
+
+        private void EditProduct()
+        {
+
+        }
+
+        private void DeleteProduct()
+        {
+
         }
         private void DisplayStock()
         {
