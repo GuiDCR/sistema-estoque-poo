@@ -1,6 +1,7 @@
 ﻿using Spectre.Console;
 using StockManager.Services;
 using StockManager.Models;
+using StockManager.UI.Helpers;
 
 namespace StockManager.UI
 {
@@ -21,8 +22,7 @@ namespace StockManager.UI
             {
                 try
                 {
-                    DisplayOptions();
-                    option = ReadInt();
+                    option = DisplayOptions();
                     AnsiConsole.Clear();
                     HandleOption(option);
                 }
@@ -38,20 +38,29 @@ namespace StockManager.UI
             Console.ReadKey(true);
         }
 
-        private static void DisplayOptions()
-        {
-            Console.WriteLine();
-            Console.WriteLine("Escolha uma ação:");
-            Console.WriteLine("(1) Consultar estoque");
-            Console.WriteLine("(2) Cadastrar novo produto");
-            Console.WriteLine("Movimentações de Estoque");
-            Console.WriteLine("├──(3) Entrada");
-            Console.WriteLine("├──(4) Saída");
-            Console.WriteLine("└──(5) Ver histórico");
-            Console.WriteLine();
-            Console.WriteLine("(0) Sair\n");
+        private static int DisplayOptions()
+        { 
+            AnsiConsole.WriteLine("""
+                Escolha uma opção:
+                (1) Consultar estoque
 
-            Console.Write("Digite o número da opção -> ");
+                Gerenciar produtos
+                ├──(2) Cadastrar novo produto
+                ├──(3) Alterar dados
+                └──(4) Apagar produto
+
+                Movimentações de Estoque
+                ├──(5) Entrada
+                ├──(6) Saída
+                └──(7) Ver histórico
+
+                (0) Sair
+                """);
+
+            return AnsiConsole.Prompt(
+                new TextPrompt<int>("Digite o número da opção ->")
+                    .ValidationErrorMessage("[red]Digite um número válido.[/]")
+                    );
         }
 
         private void HandleOption(int option)
@@ -59,27 +68,33 @@ namespace StockManager.UI
 
             switch (option)
             {
-                case 0:
-                    break;
-                case 1:
-                    DisplayStock();
-                    break;
-                case 2:
-                    RegisterProduct();
-                    break;
-                case 3:
-                    StockEntry();
-                    break;
-                case 4:
-                    StockExit();
-                    break;
-                case 5:
-                    CheckHistory();
-                    break;
-                default:
-                    AnsiConsole.MarkupLine($"[red]Essa opção não existe.[/]");
-                    break;
+                case 0: break;
+                case 1: DisplayStock(); break;
+                case 2: RegisterProduct(); break;
+                case 3: EditProduct(); break;
+                case 4: DeleteProduct(); break;
+                case 5: StockEntry(); break;
+                case 6: StockExit(); break;
+                case 7: CheckHistory(); break;
+                default: AnsiConsole.MarkupLine("[red]Opção inexistente.[/]"); break;
             }
+        }
+        private void DisplayStock()
+        {
+            if (Service.AllProducts.Count == 0)
+            {
+                AnsiConsole.MarkupLine("[red]Nenhum produto registrado no momento.[/]");
+                return;
+            }
+
+        private void EditProduct()
+        {
+
+        }
+
+        private void DeleteProduct()
+        {
+
         }
         private void DisplayStock()
         {
@@ -97,39 +112,16 @@ namespace StockManager.UI
             AnsiConsole.Write(new Rule("Cadastro de Produtos"));
             AnsiConsole.WriteLine("Preencha os campos do produto");
 
-            string code = AnsiConsole.Prompt(
-                new TextPrompt<string>("Código -> ")
-                    .Validate(c => !string.IsNullOrWhiteSpace(c), "[red]O código não pode ser vazio[/]"));
-            
-            string name = AnsiConsole.Prompt(
-                new TextPrompt<string>("Nome -> ")
-                    .Validate(c => !string.IsNullOrWhiteSpace(c), "[red]O nome não pode ser vazio[/]"));
-
-            decimal salePrice = AnsiConsole.Prompt(
-                new TextPrompt<decimal>("Preço de venda -> ")
-                    .ValidationErrorMessage("[red]Digite um valor decimal válido[/]")
-                    .Validate(s => s >= 0, "[red]O preço não pode ser negativo[/]"));
-
-            decimal costPrice = AnsiConsole.Prompt(
-                new TextPrompt<decimal>("Preço de custo -> ")
-                    .ValidationErrorMessage("[red]Digite um valor decimal válido[/]")
-                    .Validate(s => s >= 0, "[red]O preço não pode ser negativo[/]"));
-
-            int minStock = AnsiConsole.Prompt(
-                new TextPrompt<int>("(Opcional) Estoque mínimo -> ")
-                    .ValidationErrorMessage("[red]Digite um valor inteiro válido[/]")
-                    .Validate(s => s >= 0, "[red]O estoque mínimo não pode ser negativo[/]")
-                    .DefaultValue(0));
+            string code = InputHelper.AskText("Código -> ");
+            string name = InputHelper.AskText("Nome -> ");
+            decimal salePrice = InputHelper.AskPrice("Preço de venda -> ");
+            decimal costPrice = InputHelper.AskPrice("Preço de custo -> ");
+            int minStock = InputHelper.AskQuantityInt("(Valor Padrão: 0) Estoque mínimo -> ", 0);
 
             var product = new Product(code, name, salePrice, costPrice, minStock);
 
-            string? supplier = AnsiConsole.Prompt(
-                new TextPrompt<string>("(Opcional) Fornecedor ->")
-                .AllowEmpty());
-
-            string? brand = AnsiConsole.Prompt(
-                new TextPrompt<string>("(Opcional) Marca ->")
-                .AllowEmpty());
+            string? supplier = InputHelper.AskOptionalText("Fornecedor -> ");
+            string? brand = InputHelper.AskOptionalText("Marca -> ");
 
             product.Supplier = supplier;
             product.Brand = brand;
@@ -138,6 +130,7 @@ namespace StockManager.UI
 
             AnsiConsole.Clear();
             AnsiConsole.MarkupLine("[green]Produto cadastrado com sucesso[/]");
+
             DisplayProducts(product);
         }
 
@@ -150,12 +143,11 @@ namespace StockManager.UI
 
             DisplayProducts(product);
 
-            var quantity = AnsiConsole.Prompt(
-                new TextPrompt<int>("Digite a quantidade -> ")
-                .ValidationErrorMessage("[red]Digite um número inteiro válido.[/]")
-                .Validate(input => input > 0, "[red]Escolha um valor maior que 0.[/]"));
+            int quantity = InputHelper.AskQuantityInt("Digite a quantidade -> ");
 
-            Service.RegisterStockEntry(product.Code, quantity);
+            //Não impede valor 0 mas não registra
+            if(quantity != 0)
+                Service.RegisterStockEntry(product.Code, quantity);
 
             AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} adicionado com sucesso[/]");           
         }
@@ -169,28 +161,18 @@ namespace StockManager.UI
 
             AnsiConsole.MarkupLine($"Produto: [bold]{Markup.Escape(product.Name)}[/] [grey](cód. {Markup.Escape(product.Code)})[/]");
 
-            var quantity = AnsiConsole.Prompt(
-                new TextPrompt<int>("Digite a quantidade -> ")
-                    .ValidationErrorMessage("[red]Digite um número inteiro válido.[/]")
-                    .Validate(qty =>
-                    {
-                        if(qty > product.Quantity)
-                        {
-                            return ValidationResult.Error("[red]Não é possível remover mais produtos do que existe.[/]");
-                        }
+            int quantity = InputHelper.AskQuantityInt("Digite a quantidade -> ");
 
-                        if(qty <= 0)
-                        {
-                            return ValidationResult.Error("[red]Não é possível remover uma quantidade menor ou igual a 0.[/]");
-                        }
-
-                        return ValidationResult.Success();
-                    } 
-                    ));
-
-            Service.RegisterStockExit(product.Code, quantity);
-
-            AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} removido com sucesso[/]");
+            try
+            {
+                Service.RegisterStockExit(product.Code, quantity);
+                AnsiConsole.MarkupLine($"[green]{quantity} unidades de {product.Name} removido com sucesso[/]");
+            }
+            catch(InvalidOperationException ex)
+            {
+                AnsiConsole.MarkupLine($"[red]{ex.Message}[/]");
+            }
+            
         }
 
         private void CheckHistory()
@@ -254,8 +236,9 @@ namespace StockManager.UI
                     $"R$ {product.CostPrice:N2}",
                     product.Quantity.ToString(),
                     product.MinimumStock.ToString(),
-                    Markup.Escape(product.Supplier ?? "-"),
-                    Markup.Escape(product.Brand ?? "-"));
+                    string.IsNullOrWhiteSpace(product.Supplier) ? "-" : Markup.Escape(product.Supplier),
+                    string.IsNullOrWhiteSpace(product.Brand) ? "-" : Markup.Escape(product.Brand)
+                );
             }
 
             AnsiConsole.Write(Align.Left(table));
@@ -265,6 +248,7 @@ namespace StockManager.UI
         {
             DisplayProducts(new[] {product});
         }
+
         private Product? AskProduct()
         {
             string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
@@ -275,21 +259,6 @@ namespace StockManager.UI
                 AnsiConsole.MarkupLine("[red]Produto não encontrado.[/]");
             
             return product;
-        }
-
-        private static int ReadInt(string prompt = "")
-        {
-            while (true)
-            {
-                Console.Write(prompt);
-
-                if (int.TryParse(Console.ReadLine(), out int value))
-                {
-                    return value;
-                }
-
-                Console.WriteLine("Valor Inválido. Digite um número inteiro.");
-            }
         }
     }
 }
