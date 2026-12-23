@@ -79,6 +79,13 @@ namespace StockManager.UI
                 default: AnsiConsole.MarkupLine("[red]Opção inexistente.[/]"); break;
             }
         }
+        private void DisplayStock()
+        {
+            if (Service.AllProducts.Count == 0)
+            {
+                AnsiConsole.MarkupLine("[red]Nenhum produto registrado no momento.[/]");
+                return;
+            }
 
         private void EditProduct()
         {
