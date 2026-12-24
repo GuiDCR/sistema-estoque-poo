@@ -246,14 +246,22 @@ namespace StockManager.UI
 
         private Product? AskProduct()
         {
-            string code = AnsiConsole.Ask<string>("Digite o código do produto -> ");
+            while (true)
+            {
+                string code = AnsiConsole.Prompt(
+                    new TextPrompt<string>("Código do produto (Enter para cancelar) -> ")
+                        .AllowEmpty());
 
-            var product = Service.FindByCode(code);
+                if (string.IsNullOrWhiteSpace(code))
+                    return null;
 
-            if(product is null)
+                var product = Service.FindByCode(code);
+
+                if (product is not null)
+                    return product;
+
                 AnsiConsole.MarkupLine("[red]Produto não encontrado.[/]");
-            
-            return product;
+            }   
         }
     }
 }
