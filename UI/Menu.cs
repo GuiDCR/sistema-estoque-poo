@@ -79,13 +79,6 @@ namespace StockManager.UI
                 default: AnsiConsole.MarkupLine("[red]Opção inexistente.[/]"); break;
             }
         }
-        private void DisplayStock()
-        {
-            if (Service.AllProducts.Count == 0)
-            {
-                AnsiConsole.MarkupLine("[red]Nenhum produto registrado no momento.[/]");
-                return;
-            }
 
         private void EditProduct()
         {
@@ -96,6 +89,7 @@ namespace StockManager.UI
         {
 
         }
+
         private void DisplayStock()
         {
             if (Service.AllProducts.Count == 0)
@@ -107,6 +101,7 @@ namespace StockManager.UI
             AnsiConsole.Write(new Rule("Consulta de Estoque"));
             DisplayProducts(Service.AllProducts);
         }
+
         private void RegisterProduct()
         {
             AnsiConsole.Write(new Rule("Cadastro de Produtos"));
