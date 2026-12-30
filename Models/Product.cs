@@ -71,7 +71,7 @@ namespace StockManager.Models
             Quantity -= qty;
         }
 
-        public static void ValidateNotNegative(decimal value, string fieldName)
+        protected static void ValidateNotNegative(decimal value, string fieldName)
         {
             
             if (value < 0)
@@ -80,7 +80,7 @@ namespace StockManager.Models
             }
         }
 
-        public static void ValidateText([NotNull] string? text, string fieldName)
+        protected static void ValidateText([NotNull] string? text, string fieldName)
         {
             if (String.IsNullOrWhiteSpace(text))
             {
