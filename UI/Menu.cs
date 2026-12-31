@@ -82,6 +82,17 @@ namespace StockManager.UI
 
         private void EditProduct()
         {
+            AnsiConsole.Clear();
+
+            var product = AskProduct();
+
+            if (product is null)
+                return;
+
+            AnsiConsole.Write(new Rule("Alteração de Dados"));
+
+            new ProductEditScreen(product, Service).Run();
+
 
         }
 
@@ -204,7 +215,7 @@ namespace StockManager.UI
             }
 
             AnsiConsole.Write(new Rule("Histórico de Movimentações"));
-            AnsiConsole.Write(Align.Center(table));
+            AnsiConsole.Write(Align.Left(table));
         }
 
         private static void DisplayProducts(IEnumerable<Product> products)
