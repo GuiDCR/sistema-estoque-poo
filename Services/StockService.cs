@@ -56,7 +56,7 @@ namespace StockManager.Services
             var product = GetProductOrThrow(code);
 
             product.RemoveStock(quantity);
-            Movements.Add(new StockMovement(GetNewMovementId(), product.Code, MovementType.Sale, quantity, DateTime.Now));
+            Movements.Add(new StockMovement(GetNewMovementId(), product.Code, MovementType.Exit, quantity, DateTime.Now));
         }
 
         /// <summary>
