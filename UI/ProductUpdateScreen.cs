@@ -25,9 +25,9 @@ namespace StockManager.UI
 
             while(true)
             {
-                AnsiConsole.Clear();
+                AnsiConsole.Write(new Rule("Alteração de Dados"));
 
-                if(!newData.IsEmpty)
+                if (!newData.IsEmpty)
                 {
                     AnsiConsole.WriteLine("Alterações");
                     

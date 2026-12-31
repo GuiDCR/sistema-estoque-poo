@@ -89,11 +89,7 @@ namespace StockManager.UI
             if (product is null)
                 return;
 
-            AnsiConsole.Write(new Rule("Alteração de Dados"));
-
             new ProductUpdateScreen(product, Service).Run();
-
-
         }
 
         private void DeleteProduct()
