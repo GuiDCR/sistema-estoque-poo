@@ -71,7 +71,7 @@ namespace StockManager.UI
                 case 0: break;
                 case 1: DisplayStock(); break;
                 case 2: RegisterProduct(); break;
-                case 3: EditProduct(); break;
+                case 3: UpdateProduct(); break;
                 case 4: DeleteProduct(); break;
                 case 5: StockEntry(); break;
                 case 6: StockExit(); break;
@@ -80,7 +80,7 @@ namespace StockManager.UI
             }
         }
 
-        private void EditProduct()
+        private void UpdateProduct()
         {
             AnsiConsole.Clear();
 
@@ -91,7 +91,7 @@ namespace StockManager.UI
 
             AnsiConsole.Write(new Rule("Alteração de Dados"));
 
-            new ProductEditScreen(product, Service).Run();
+            new ProductUpdateScreen(product, Service).Run();
 
 
         }

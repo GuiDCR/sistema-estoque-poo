@@ -2,22 +2,17 @@
 using StockManager.Models;
 using StockManager.Services;
 using StockManager.UI.Helpers;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace StockManager.UI
 {
-    public class ProductEditScreen
+    public class ProductUpdateScreen
     {
         private readonly Product _product;
         private readonly StockService _service;
         private record Change(string OldValue, string? NewValue);
         private enum Option {Name, SalePrice, CostPrice, MinimumStock, Confirm, Cancel}
 
-        public ProductEditScreen(Product product, StockService service)
+        public ProductUpdateScreen(Product product, StockService service)
         {
             _product = product;
             _service = service;
