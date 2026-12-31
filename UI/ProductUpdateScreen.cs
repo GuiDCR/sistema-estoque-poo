@@ -72,17 +72,24 @@ namespace StockManager.UI
 
                     case Option.Confirm:
 
-                        if (!newData.IsEmpty) 
-                            _service.UpdateProduct(_product.Code, newData);
-
                         AnsiConsole.Clear();
-                        AnsiConsole.MarkupLine("[green]Dados alterados com sucesso![/]");
 
+                        if (!newData.IsEmpty)
+                        {
+                            _service.UpdateProduct(_product.Code, newData);
+                            AnsiConsole.MarkupLine("[green]Dados alterados com sucesso![/]");
+                        }
+                        else
+                        {
+                            AnsiConsole.WriteLine("Nenhum campo foi alterado");
+                        }
                         return;
 
                     default:
                         return;
                 }
+
+                AnsiConsole.Clear();
             }
         }
 
