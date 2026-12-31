@@ -6,15 +6,15 @@ using System.Threading.Tasks;
 
 namespace StockManager.Models
 {
-    //Guarda o que o usuário alterar fica null caso não mude
+    /// <summary>
+    /// Data Transfer Object que transporta os dados do produto a ser atualizado, tem valor null para campos não alterados
+    /// </summary>
     public record ProductUpdateData
-    (
-        string? Name = null,
-        decimal? SalePrice = null,
-        decimal? CostPrice = null,
-        int? MinimumStock = null
-    )
     {
+        public string? Name { get; set; } = null;
+        public decimal? SalePrice { get; set; } = null;
+        public decimal? CostPrice { get; set; } = null;
+        public int? MinimumStock { get; set; } = null;
         public bool IsEmpty => this == new ProductUpdateData();
     }
 }
